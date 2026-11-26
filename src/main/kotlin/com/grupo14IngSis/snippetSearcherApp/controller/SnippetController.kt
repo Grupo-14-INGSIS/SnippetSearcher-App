@@ -858,6 +858,10 @@ class SnippetController(
         val userSnippets =
             accessManagerClient.getPermissionsForUser(userId) ?: return ResponseEntity.status(404).build()
         runnerClient.patchRules(userId, request.task, request.language, request.rules)
+        logger.info(
+            "rules updated user=$userId task=${request.task} language=${request.language} " +
+                "rules=${request.rules} applyToSnippets=${request.applyToSnippets}",
+        )
         val task = JobTask.fromRuleTask(request.task)
         if (!request.applyToSnippets || task == null) {
             return ResponseEntity.ok().build()
