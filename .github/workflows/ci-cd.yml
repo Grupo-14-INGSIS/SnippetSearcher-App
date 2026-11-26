@@ -70,7 +70,7 @@ jobs:
   deploy-prod:
     needs: image
     if: >
-      always() && github.event_name != 'pull_request' && github.ref_name == 'production'
+      always() && github.event_name != 'pull_request' && github.ref_name == 'production
       && (needs.image.result == 'success' || inputs.image_tag != '')
     uses: Grupo-14-INGSIS/SnippetSearcher-Infrastructure/.github/workflows/deploy-stack.yml@main
     with:

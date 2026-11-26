@@ -215,9 +215,20 @@ class SnippetController(
     fun createSnippet(
         authentication: Authentication,
         @PathVariable snippetId: String,
-        @RequestBody request: SnippetCreationRequest,
+        @RequestBody body: SnippetCreationRequest,
     ): ResponseEntity<Any> {
         val ownerId = (authentication.principal as Jwt).subject
+        // Misma validación que el PATCH (updateSnippetMetadata), antes de guardar nada: sin esto se podía
+        // crear un snippet "kotlin" o "python" que después ningún plugin del Runner sabe procesar.
+        val language = body.language.trim().lowercase()
+        if (language !in supportedLanguages) {
+            return ResponseEntity.badRequest().body("Unsupported language: ${body.language}")
+        }
+        val version = body.version?.trim()?.takeIf { it.isNotEmpty() }
+        if (version != null && version !in supportedVersions) {
+            return ResponseEntity.badRequest().body("Unsupported version: $version")
+        }
+        val request = body.copy(language = language, version = version ?: "1.1")
         val content = request.content
         if (content.isNullOrBlank()) {
             val result = registerSnippet(snippetId, ownerId, request)

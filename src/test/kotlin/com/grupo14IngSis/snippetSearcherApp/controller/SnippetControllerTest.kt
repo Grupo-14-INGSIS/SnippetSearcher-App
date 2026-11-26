@@ -351,7 +351,7 @@ class SnippetControllerTest {
                 put("/api/v1/snippets/snippet1")
                     .with(jwt().jwt { it.subject(userId) })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"other","language":"kotlin"}"""),
+                    .content("""{"name":"other","language":"printscript"}"""),
             ).andExpect(status().isConflict)
 
         verifyNoInteractions(jobProducer, accessManagerClient)
@@ -364,7 +364,7 @@ class SnippetControllerTest {
                 put("/api/v1/snippets/snippet1")
                     .with(jwt().jwt { it.subject(userId) })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"userId":"someoneElse","name":"snippet1","language":"kotlin"}"""),
+                    .content("""{"userId":"someoneElse","name":"snippet1","language":"printscript"}"""),
             ).andExpect(status().isOk)
 
         verify(accessManagerClient).postPermission(userId, "snippet1", "owner")
@@ -615,10 +615,10 @@ class SnippetControllerTest {
                 put("/api/v1/snippets/snippet1")
                     .with(jwt().jwt { it.subject(userId) })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"userId":"$userId","name":"snippet1","language":"kotlin","description":"desc","version":"1.1"}"""),
+                    .content("""{"userId":"$userId","name":"snippet1","language":"printscript","description":"desc","version":"1.1"}"""),
             ).andExpect(status().isOk)
 
-        verify(jobProducer).requestLint(Snippet("snippet1", "snippet1", "kotlin", "snippet1", description = "desc"), userId)
+        verify(jobProducer).requestLint(Snippet("snippet1", "snippet1", "printscript", "snippet1", description = "desc"), userId)
     }
 
     @Test
