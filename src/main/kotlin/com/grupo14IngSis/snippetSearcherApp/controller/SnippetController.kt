@@ -940,7 +940,7 @@ class SnippetController(
             // App orquesta: el Runner solo valida y guarda el código. Si lo rechaza, no se guarda ningún
             // cambio (tampoco el nombre ni la descripción).
             try {
-                runnerClient.updateSnippetContent(snippetId, content, snippet.version)
+                runnerClient.updateSnippetContent(snippetId, content, snippet.language, snippet.version)
             } catch (e: HttpClientErrorException) {
                 return ResponseEntity.status(e.statusCode).body(e.responseBodyAsString)
             }

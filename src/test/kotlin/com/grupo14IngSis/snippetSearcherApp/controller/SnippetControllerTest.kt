@@ -486,7 +486,7 @@ class SnippetControllerTest {
                     .string("Snippet updated successfully."),
             )
 
-        verify(runnerClient).updateSnippetContent("snippet1", "println(2);", "1.1")
+        verify(runnerClient).updateSnippetContent("snippet1", "println(2);", "printscript", "1.1")
         // El código cambió: el resultado anterior ya no vale y se pide un linteo nuevo con las reglas del dueño
         org.junit.jupiter.api.Assertions
             .assertNull(snippet.compliant)
@@ -565,7 +565,7 @@ class SnippetControllerTest {
             .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
         `when`(snippetRepository.findById("snippet1"))
             .thenReturn(Optional.of(Snippet("snippet1", "testSnippet", "printscript", "snippet1", version = "1.1")))
-        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "1.1"))
+        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "printscript", "1.1"))
             .thenThrow(HttpClientErrorException.create(HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders(), ByteArray(0), null))
 
         mockMvc
@@ -1057,7 +1057,7 @@ class SnippetControllerTest {
         `when`(accessManagerClient.getPermission(userId, "snippet1"))
             .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
         `when`(snippetRepository.findById("snippet1")).thenReturn(Optional.of(snippet))
-        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "1.1"))
+        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "printscript", "1.1"))
             .thenThrow(HttpClientErrorException.create(HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders(), ByteArray(0), null))
 
         mockMvc
