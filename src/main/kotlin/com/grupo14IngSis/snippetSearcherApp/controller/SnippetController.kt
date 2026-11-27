@@ -215,9 +215,20 @@ class SnippetController(
     fun createSnippet(
         authentication: Authentication,
         @PathVariable snippetId: String,
-        @RequestBody request: SnippetCreationRequest,
+        @RequestBody body: SnippetCreationRequest,
     ): ResponseEntity<Any> {
         val ownerId = (authentication.principal as Jwt).subject
+        // Misma validación que el PATCH (updateSnippetMetadata), antes de guardar nada: sin esto se podía
+        // crear un snippet "kotlin" o "python" que después ningún plugin del Runner sabe procesar.
+        val language = body.language.trim().lowercase()
+        if (language !in supportedLanguages) {
+            return ResponseEntity.badRequest().body("Unsupported language: ${body.language}")
+        }
+        val version = body.version?.trim()?.takeIf { it.isNotEmpty() }
+        if (version != null && version !in supportedVersions) {
+            return ResponseEntity.badRequest().body("Unsupported version: $version")
+        }
+        val request = body.copy(language = language, version = version ?: "1.1")
         val content = request.content
         if (content.isNullOrBlank()) {
             val result = registerSnippet(snippetId, ownerId, request)
@@ -847,6 +858,10 @@ class SnippetController(
         val userSnippets =
             accessManagerClient.getPermissionsForUser(userId) ?: return ResponseEntity.status(404).build()
         runnerClient.patchRules(userId, request.task, request.language, request.rules)
+        logger.info(
+            "rules updated user=$userId task=${request.task} language=${request.language} " +
+                "rules=${request.rules} applyToSnippets=${request.applyToSnippets}",
+        )
         val task = JobTask.fromRuleTask(request.task)
         if (!request.applyToSnippets || task == null) {
             return ResponseEntity.ok().build()
@@ -925,7 +940,7 @@ class SnippetController(
             // App orquesta: el Runner solo valida y guarda el código. Si lo rechaza, no se guarda ningún
             // cambio (tampoco el nombre ni la descripción).
             try {
-                runnerClient.updateSnippetContent(snippetId, content, snippet.version)
+                runnerClient.updateSnippetContent(snippetId, content, snippet.language, snippet.version)
             } catch (e: HttpClientErrorException) {
                 return ResponseEntity.status(e.statusCode).body(e.responseBodyAsString)
             }

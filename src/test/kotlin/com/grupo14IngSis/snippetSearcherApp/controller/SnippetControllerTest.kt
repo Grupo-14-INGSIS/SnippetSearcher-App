@@ -351,7 +351,7 @@ class SnippetControllerTest {
                 put("/api/v1/snippets/snippet1")
                     .with(jwt().jwt { it.subject(userId) })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"other","language":"kotlin"}"""),
+                    .content("""{"name":"other","language":"printscript"}"""),
             ).andExpect(status().isConflict)
 
         verifyNoInteractions(jobProducer, accessManagerClient)
@@ -364,7 +364,7 @@ class SnippetControllerTest {
                 put("/api/v1/snippets/snippet1")
                     .with(jwt().jwt { it.subject(userId) })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"userId":"someoneElse","name":"snippet1","language":"kotlin"}"""),
+                    .content("""{"userId":"someoneElse","name":"snippet1","language":"printscript"}"""),
             ).andExpect(status().isOk)
 
         verify(accessManagerClient).postPermission(userId, "snippet1", "owner")
@@ -486,7 +486,7 @@ class SnippetControllerTest {
                     .string("Snippet updated successfully."),
             )
 
-        verify(runnerClient).updateSnippetContent("snippet1", "println(2);", "1.1")
+        verify(runnerClient).updateSnippetContent("snippet1", "println(2);", "printscript", "1.1")
         // El código cambió: el resultado anterior ya no vale y se pide un linteo nuevo con las reglas del dueño
         org.junit.jupiter.api.Assertions
             .assertNull(snippet.compliant)
@@ -565,7 +565,7 @@ class SnippetControllerTest {
             .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
         `when`(snippetRepository.findById("snippet1"))
             .thenReturn(Optional.of(Snippet("snippet1", "testSnippet", "printscript", "snippet1", version = "1.1")))
-        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "1.1"))
+        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "printscript", "1.1"))
             .thenThrow(HttpClientErrorException.create(HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders(), ByteArray(0), null))
 
         mockMvc
@@ -615,10 +615,10 @@ class SnippetControllerTest {
                 put("/api/v1/snippets/snippet1")
                     .with(jwt().jwt { it.subject(userId) })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"userId":"$userId","name":"snippet1","language":"kotlin","description":"desc","version":"1.1"}"""),
+                    .content("""{"userId":"$userId","name":"snippet1","language":"printscript","description":"desc","version":"1.1"}"""),
             ).andExpect(status().isOk)
 
-        verify(jobProducer).requestLint(Snippet("snippet1", "snippet1", "kotlin", "snippet1", description = "desc"), userId)
+        verify(jobProducer).requestLint(Snippet("snippet1", "snippet1", "printscript", "snippet1", description = "desc"), userId)
     }
 
     @Test
@@ -1057,7 +1057,7 @@ class SnippetControllerTest {
         `when`(accessManagerClient.getPermission(userId, "snippet1"))
             .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
         `when`(snippetRepository.findById("snippet1")).thenReturn(Optional.of(snippet))
-        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "1.1"))
+        `when`(runnerClient.updateSnippetContent("snippet1", "println(", "printscript", "1.1"))
             .thenThrow(HttpClientErrorException.create(HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders(), ByteArray(0), null))
 
         mockMvc

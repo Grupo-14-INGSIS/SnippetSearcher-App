@@ -6,7 +6,7 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.jpa' version '2.2.0'
     id 'application'
 }
-
+//rutas para instalar hook de git
 def srcHookPath = "${rootDir}/.githooks/pre-commit"
 def hookFilePath = "${rootDir}/.git/hooks/pre-commit"
 
@@ -92,4 +92,4 @@ application {
 tasks.bootJar {
     mainClass.set("com.grupo14IngSis.snippetSearcherApp.SnippetSearcherAppKt")
 }
-
+

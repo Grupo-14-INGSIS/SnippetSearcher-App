@@ -67,15 +67,18 @@ class RunnerClientTest {
     }
 
     @Test
-    fun `updateSnippetContent patches the Runner with only the code and the version`() {
+    fun `updateSnippetContent patches the Runner with the code, the language and the version`() {
         server
             .expect(requestTo("$base/snippets/s1"))
             .andExpect(method(HttpMethod.PATCH))
             .andExpect(
-                content().json("""{"snippet":"println(2);","version":"1.1"}""", org.springframework.test.json.JsonCompareMode.STRICT),
+                content().json(
+                    """{"snippet":"println(2);","language":"printscript","version":"1.1"}""",
+                    org.springframework.test.json.JsonCompareMode.STRICT,
+                ),
             ).andRespond(withSuccess("Snippet content updated.", MediaType.TEXT_PLAIN))
 
-        client.updateSnippetContent("s1", "println(2);", "1.1")
+        client.updateSnippetContent("s1", "println(2);", "printscript", "1.1")
         server.verify()
     }
 

@@ -308,11 +308,12 @@ class RunnerClient(
     fun updateSnippetContent(
         snippetId: String,
         content: String,
+        language: String,
         version: String,
     ) {
         val headers = createHeaders()
         headers.contentType = MediaType.APPLICATION_JSON
-        val body = mapOf("snippet" to content, "version" to version)
+        val body = mapOf("snippet" to content, "language" to language, "version" to version)
         restTemplate.exchange(
             "$runnerUrl/snippets/$snippetId",
             HttpMethod.PATCH,
