@@ -501,7 +501,7 @@ class SnippetControllerTest {
             .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
         `when`(snippetRepository.findById("snippet1")).thenReturn(Optional.of(snippet))
         `when`(testRepository.findBySnippetId("snippet1")).thenReturn(listOf(test))
-        `when`(runnerClient.runTest("snippet1", userId, "1.1", mapOf("ENV" to "x"), listOf("Lari"), listOf("Hola Lari")))
+        `when`(runnerClient.runTest("snippet1", userId, "printscript", "1.1", mapOf("ENV" to "x"), listOf("Lari"), listOf("Hola Lari")))
             .thenReturn(RunTestResponse(listOf("Chau Lari"), TestResult.FAILED, "expected [Hola Lari] but received [Chau Lari]"))
 
         mockMvc
@@ -780,7 +780,9 @@ class SnippetControllerTest {
             .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
         `when`(testRepository.findById("test1"))
             .thenReturn(Optional.of(DomainTest("test1", "snippet1", listOf("1"), listOf("2"), "1.1", emptyMap())))
-        `when`(runnerClient.runTest("snippet1", userId, "1.1", emptyMap(), listOf("1"), listOf("2")))
+        `when`(snippetRepository.findById("snippet1"))
+            .thenReturn(Optional.of(Snippet("snippet1", "testSnippet", "printscript", "snippet1", version = "1.1")))
+        `when`(runnerClient.runTest("snippet1", userId, "printscript", "1.1", emptyMap(), listOf("1"), listOf("2")))
             .thenReturn(RunTestResponse(listOf("2"), TestResult.SUCCESS, "ok"))
 
         mockMvc
@@ -788,6 +790,21 @@ class SnippetControllerTest {
                 post("/api/v1/snippets/snippet1/tests/test1/runs")
                     .with(jwt().jwt { it.subject(userId) }),
             ).andExpect(status().isOk)
+    }
+
+    @Test
+    fun `runTest returns 404 when the snippet does not exist`() {
+        `when`(accessManagerClient.getPermission(userId, "snippet1"))
+            .thenReturn(GetPermissionResponse("snippet1", userId, "owner"))
+        `when`(testRepository.findById("test1"))
+            .thenReturn(Optional.of(DomainTest("test1", "snippet1", listOf("1"), listOf("2"), "1.1", emptyMap())))
+        `when`(snippetRepository.findById("snippet1")).thenReturn(Optional.empty())
+
+        mockMvc
+            .perform(
+                post("/api/v1/snippets/snippet1/tests/test1/runs")
+                    .with(jwt().jwt { it.subject(userId) }),
+            ).andExpect(status().isNotFound)
     }
 
     @Test

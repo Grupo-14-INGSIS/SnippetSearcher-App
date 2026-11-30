@@ -160,6 +160,7 @@ class RunnerClient(
     fun runTest(
         snippetId: String,
         userId: String,
+        language: String,
         version: String,
         environment: Map<String, String>,
         input: List<String>,
@@ -175,6 +176,7 @@ class RunnerClient(
                     environment,
                     input,
                     expected,
+                    language,
                 ),
                 HttpHeaders(),
             )

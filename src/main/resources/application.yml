@@ -20,6 +20,7 @@ spring:
   redis:
     host: ${REDIS_HOST}
     port: ${REDIS_PORT}
+    #está deprecado, pero se arma la conexión en Redis config, mucho no lo afecta
 redis:
   streams:
     # App -> Runner: trabajos de linteo/formateo. Runner -> App: resultados.
