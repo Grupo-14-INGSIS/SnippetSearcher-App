@@ -184,11 +184,15 @@ class RunnerClientTest {
         server
             .expect(requestTo("$base/testing"))
             .andExpect(method(HttpMethod.POST))
-            .andRespond(
+            .andExpect(
+                content().json(
+                    """{"snippetId":"s1","userId":"u1","language":"printscript","version":"1.1","input":["in"],"expected":["1"]}""",
+                ),
+            ).andRespond(
                 withSuccess("""{"actual":["1"],"result":"SUCCESS","message":"ok"}""", MediaType.APPLICATION_JSON),
             )
 
-        val response = client.runTest("s1", "u1", "1.1", emptyMap(), listOf("in"), listOf("1"))
+        val response = client.runTest("s1", "u1", "printscript", "1.1", emptyMap(), listOf("in"), listOf("1"))
 
         assertEquals(TestResult.SUCCESS, response.result)
         assertEquals(listOf("1"), response.actual)
@@ -200,7 +204,7 @@ class RunnerClientTest {
             .expect(requestTo("$base/testing"))
             .andRespond(withNoContent())
 
-        val response = client.runTest("s1", "u1", "1.1", emptyMap(), emptyList(), emptyList())
+        val response = client.runTest("s1", "u1", "printscript", "1.1", emptyMap(), emptyList(), emptyList())
 
         assertEquals(TestResult.ERROR, response.result)
     }

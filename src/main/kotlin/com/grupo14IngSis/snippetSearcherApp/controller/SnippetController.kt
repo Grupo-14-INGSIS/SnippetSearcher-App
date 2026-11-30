@@ -628,10 +628,14 @@ class SnippetController(
         val test =
             testRepository.findById(testId).orElse(null)
                 ?: return ResponseEntity.notFound().build()
+        val snippet =
+            snippetRepository.findById(snippetId).orElse(null)
+                ?: return ResponseEntity.notFound().build()
         val result =
             runnerClient.runTest(
                 snippetId,
                 userId,
+                snippet.language,
                 test.version,
                 test.environment,
                 test.input,
@@ -954,7 +958,7 @@ class SnippetController(
         // Siempre con las reglas del dueño (hoy solo el dueño puede editar, pero no depende de eso)
         requestLintQuietly(snippet, accessManagerClient.getPermissionsForSnippet(snippetId)?.ownerId ?: userId)
         if (content == null) return ResponseEntity.ok().build()
-        return ResponseEntity.ok().body(runTestsAfterUpdate(snippetId, userId))
+        return ResponseEntity.ok().body(runTestsAfterUpdate(snippetId, userId, snippet.language))
     }
 
     /**
@@ -964,11 +968,13 @@ class SnippetController(
     private fun runTestsAfterUpdate(
         snippetId: String,
         userId: String,
+        language: String,
     ): String {
         val failures =
             try {
                 testRepository.findBySnippetId(snippetId).mapNotNull { test ->
-                    val result = runnerClient.runTest(snippetId, userId, test.version, test.environment, test.input, test.output)
+                    val result =
+                        runnerClient.runTest(snippetId, userId, language, test.version, test.environment, test.input, test.output)
                     result.message.takeIf { result.result != TestResult.SUCCESS }
                 }
             } catch (e: Exception) {
